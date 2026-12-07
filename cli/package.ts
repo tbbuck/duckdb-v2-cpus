@@ -361,7 +361,14 @@ export function setupHostRepo(manifest: Manifest): void {
     rmSync(stage, { recursive: true, force: true });
   }
 
-  // Enable GitHub Pages on main branch (idempotent: ignore 409 if already enabled).
+  // Enable GitHub Pages on main branch (idempotent).
+  const checkPages = spawnSync("gh", ["api", `repos/${hostRepo}/pages`], {
+    encoding: "utf8",
+  });
+  if (checkPages.status === 0) {
+    console.log(`GitHub Pages already enabled on ${hostRepo}.`);
+    return;
+  }
   const pagesRes = spawnSync(
     "gh",
     [
@@ -380,8 +387,6 @@ export function setupHostRepo(manifest: Manifest): void {
   );
   if (pagesRes.status === 0) {
     console.log(`Enabled GitHub Pages on ${hostRepo} (main /).`);
-  } else if ((pagesRes.stderr ?? "").includes("409") || (pagesRes.stdout ?? "").includes("already")) {
-    console.log(`GitHub Pages already enabled on ${hostRepo}.`);
   } else {
     throw new Error(
       `Failed to enable Pages on ${hostRepo}: ${pagesRes.stderr ?? pagesRes.stdout ?? ""}`,

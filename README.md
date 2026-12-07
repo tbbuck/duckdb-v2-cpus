@@ -1,6 +1,10 @@
 # duckdb-v2-cpus
 
-Signed DuckDB `v2.0.1` extensions for `linux_amd64` built with `DUCKDB_OPTIMIZATION_PROFILE=EXTENSION` (`-march=x86-64-v2 -mtune=generic`, no AVX2 / FMA / BMI1 / BMI2), published to GitHub Pages at `https://tbbuck.github.io/duckdb-v2-cpus`.
+Signed DuckDB `v2.0.1` extensions for `linux_amd64` built with `DUCKDB_OPTIMIZATION_PROFILE=EXTENSION` (`-march=x86-64-v2 -mtune=generic`, no AVX2 / FMA / BMI1 / BMI2), published to GitHub Pages:
+
+- **Repository catalog & prefix:** `https://tbbuck.github.io/duckdb-v2-cpus`
+- **Host discovery metadata:** `https://tbbuck.github.io/.well-known/duckdb-extension-repo.json`
+- **Pinned signing key fingerprint:** `sha256:2e55fa9a2d93a9f99ee5ddcf6b8c422f25f0995d217c18303f6f78ab8f432fb3`
 
 ## Installing extensions
 
@@ -47,7 +51,7 @@ Everything runs through `./bin/v2cpus` (zero dependencies — executes directly 
 1. Add an entry to [`extensions.json`](extensions.json):
    - Local checkout: `{ "name": "myext", "kind": "external", "source": "../myext", "vcpkg": false, "description": "...", "smokeSql": "SELECT ...;" }`
    - Remote git repo: `{ "name": "myext", "kind": "external", "gitUrl": "https://github.com/org/myext", "gitRef": "v1.0.0", "vcpkg": false, "description": "...", "smokeSql": "SELECT ...;" }`
-   - Optional fields: `"includeDir"`, `"patches"` (applied on a staged copy under `build/staged/`, never mutating the source tree), `"cmakeArgs"`, `"extensionVersion"`.
+   - Optional fields: `"submodules"` (selective submodules to initialize without cloning a second `duckdb`), `"includeDir"`, `"patches"` (applied on a staged copy under `build/staged/`, never mutating the source tree), `"cmakeArgs"`, `"extensionVersion"`.
 2. Build, verify, and publish:
    ```bash
    ./bin/v2cpus build myext
