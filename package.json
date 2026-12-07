@@ -1,0 +1,5 @@
+{
+  "name": "duckdb-v2-cpus",
+  "private": true,
+  "type": "module"
+}

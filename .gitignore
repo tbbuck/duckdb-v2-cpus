@@ -1,0 +1,5 @@
+build/
+*.pem
+*.duckdb_extension
+*.duckdb_extension.gz
+.DS_Store

@@ -1,0 +1,11 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -83,7 +83,7 @@
+ FetchContent_MakeAvailable(Corrosion)
+ 
+ # Import targets defined in a package or workspace manifest `Cargo.toml` file
+-corrosion_import_crate(MANIFEST_PATH "${CMAKE_SOURCE_DIR}/../duckdb_inflector_binding/Cargo.toml"
++corrosion_import_crate(MANIFEST_PATH "${CMAKE_CURRENT_SOURCE_DIR}/duckdb_inflector_binding/Cargo.toml"
+ CRATES "duckdb_inflector_binding"
+ )
+ 

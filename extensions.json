@@ -1,0 +1,148 @@
+{
+  "duckdbVersion": "v2.0.1",
+  "platform": "linux_amd64",
+  "optimizationProfile": "EXTENSION",
+  "vcpkgBaseline": "cd61e1e26a038e82d6550a3ebbe0fbbfe7da78e3",
+  "repoUrl": "https://tbbuck.github.io/duckdb-v2-cpus",
+  "hostName": "tbbuck.github.io",
+  "extensions": [
+    {
+      "name": "autocomplete",
+      "kind": "core-in-tree",
+      "vcpkg": false,
+      "description": "SQL autocomplete helper functions (core in-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM sql_auto_complete('SEL');"
+    },
+    {
+      "name": "core_functions",
+      "kind": "core-in-tree",
+      "vcpkg": false,
+      "description": "DuckDB core scalar and aggregate functions (core in-tree)",
+      "smokeSql": "SELECT list_sum([1, 2, 3]) = 6;"
+    },
+    {
+      "name": "icu",
+      "kind": "core-in-tree",
+      "vcpkg": false,
+      "description": "Time zone and collation support via ICU (core in-tree)",
+      "smokeSql": "SELECT '2026-01-01 12:00:00+00'::TIMESTAMPTZ AT TIME ZONE 'Europe/London';"
+    },
+    {
+      "name": "json",
+      "kind": "core-in-tree",
+      "vcpkg": false,
+      "description": "JSON parsing, extraction, and serialization (core in-tree)",
+      "smokeSql": "SELECT json_extract_string('{\"a\": \"ok\"}', '$.a') = 'ok';"
+    },
+    {
+      "name": "parquet",
+      "kind": "core-in-tree",
+      "vcpkg": false,
+      "description": "Apache Parquet reader and writer (core in-tree)",
+      "smokeSql": "SELECT count(*) >= 0 FROM duckdb_functions() WHERE function_name = 'read_parquet';"
+    },
+    {
+      "name": "tpcds",
+      "kind": "core-in-tree",
+      "vcpkg": false,
+      "description": "TPC-DS data generator and benchmark queries (core in-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name = 'dsdgen';"
+    },
+    {
+      "name": "tpch",
+      "kind": "core-in-tree",
+      "vcpkg": false,
+      "description": "TPC-H data generator and benchmark queries (core in-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name = 'dbgen';"
+    },
+    {
+      "name": "aws",
+      "kind": "core-out-of-tree",
+      "vcpkg": true,
+      "description": "AWS credential chain and S3 integration (core out-of-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name = 'load_aws_credentials';"
+    },
+    {
+      "name": "ducklake",
+      "kind": "core-out-of-tree",
+      "vcpkg": true,
+      "description": "DuckLake lakehouse catalog format (core out-of-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name LIKE 'ducklake_%';"
+    },
+    {
+      "name": "encodings",
+      "kind": "core-out-of-tree",
+      "vcpkg": false,
+      "description": "Character encoding conversions (core out-of-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name = 'encode';"
+    },
+    {
+      "name": "excel",
+      "kind": "core-out-of-tree",
+      "vcpkg": true,
+      "description": "Excel (.xlsx) reader and writer (core out-of-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name = 'read_xlsx';"
+    },
+    {
+      "name": "fts",
+      "kind": "core-out-of-tree",
+      "vcpkg": false,
+      "description": "Full-text search indexing and querying (core out-of-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name LIKE 'stem%';"
+    },
+    {
+      "name": "httpfs",
+      "kind": "core-out-of-tree",
+      "vcpkg": true,
+      "description": "HTTP(S) and S3 remote filesystem (core out-of-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_settings() WHERE name = 'http_timeout';"
+    },
+    {
+      "name": "inet",
+      "kind": "core-out-of-tree",
+      "vcpkg": false,
+      "description": "IPv4/IPv6 INET address data type and functions (core out-of-tree)",
+      "smokeSql": "SELECT '192.168.1.1/24'::INET;"
+    },
+    {
+      "name": "quack",
+      "kind": "core-out-of-tree",
+      "vcpkg": true,
+      "description": "DuckDB sample/demo extension (core out-of-tree)",
+      "smokeSql": "SELECT quack('v2') = 'Quack v2 🐥';"
+    },
+    {
+      "name": "spatial",
+      "kind": "core-out-of-tree",
+      "vcpkg": true,
+      "description": "Geospatial types, ST_* functions, and GDAL/PROJ/GEOS drivers (core out-of-tree)",
+      "smokeSql": "SELECT ST_Area(ST_GeomFromText('POLYGON((0 0, 0 2, 2 2, 2 0, 0 0))')) = 4.0;"
+    },
+    {
+      "name": "sqlite_scanner",
+      "kind": "core-out-of-tree",
+      "vcpkg": false,
+      "description": "SQLite database attachment and scanner (core out-of-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name = 'sqlite_scan';"
+    },
+    {
+      "name": "stats_duck",
+      "kind": "external",
+      "source": "../the-stats-duck",
+      "vcpkg": true,
+      "description": "Statistical tests, regression models, distributions, and SAS/SPSS/Stata reader (KoliStat/the-stats-duck)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name = 'ttest_2samp';"
+    },
+    {
+      "name": "inflector",
+      "kind": "external",
+      "source": "../inflector",
+      "patches": [
+        "patches/inflector-manifest-path.patch"
+      ],
+      "vcpkg": false,
+      "description": "String case conversion, pluralization, and column/struct name inflection (query-farm/inflector)",
+      "smokeSql": "SELECT inflector_to_snake_case('HelloWorld') = 'hello_world';"
+    }
+  ]
+}
