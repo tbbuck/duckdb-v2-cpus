@@ -128,7 +128,12 @@
     {
       "name": "stats_duck",
       "kind": "external",
-      "source": "../the-stats-duck",
+      "gitUrl": "https://github.com/KoliStat/the-stats-duck",
+      "gitRef": "v0.9.0",
+      "submodules": [
+        "third_party/readstat",
+        "third_party/eigen"
+      ],
       "vcpkg": true,
       "description": "Statistical tests, regression models, distributions, and SAS/SPSS/Stata reader (KoliStat/the-stats-duck)",
       "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name = 'ttest_2samp';"

@@ -195,12 +195,18 @@ function stageExternalSource(entry: ExtensionEntry): { sourceDir: string; versio
     mkdirSync(SOURCES_DIR, { recursive: true });
     rawSrc = join(SOURCES_DIR, entry.name);
     if (!existsSync(rawSrc)) {
-      run("git", ["clone", "--recursive", entry.gitUrl, rawSrc]);
+      run("git", ["clone", entry.gitUrl, rawSrc]);
     }
     if (entry.gitRef) {
       run("git", ["fetch", "--all", "--tags"], { cwd: rawSrc });
       run("git", ["checkout", entry.gitRef], { cwd: rawSrc });
-      run("git", ["submodule", "update", "--init", "--recursive"], { cwd: rawSrc });
+    }
+    if (entry.submodules && entry.submodules.length > 0) {
+      run(
+        "git",
+        ["submodule", "update", "--init", "--depth", "1", "--", ...entry.submodules],
+        { cwd: rawSrc },
+      );
     }
   } else {
     throw new Error(`External extension '${entry.name}' must specify 'source' or 'gitUrl'`);

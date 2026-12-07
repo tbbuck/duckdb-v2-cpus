@@ -35,6 +35,7 @@ export interface ExtensionEntry {
   source?: string;
   gitUrl?: string;
   gitRef?: string;
+  submodules?: string[];
   patches?: string[];
   includeDir?: string;
   vcpkg: boolean;

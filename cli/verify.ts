@@ -12,9 +12,10 @@ import {
 import { footerOf, misfiled } from "./metadata.ts";
 
 // Disallowed x86-64-v3 mnemonics (AVX2 / FMA / BMI1 / BMI2).
-// tzcnt/lzcnt are intentionally excluded (legacy-aliased / CPUID-checked).
+// BMI1/BMI2 mnemonics only allow optional AT&T [lq] suffix so SSE4.1 `pextrq`
+// and SSE `andnpd`/`andnps` are not matched.
 const V3_MNEMONIC_RE =
-  /\t(vpbroadcast|vpmul|vpadd|vpxor|vperm|vgather|vfmadd|vfmsub|shlx|shrx|sarx|bzhi|mulx|rorx|pdep|pext|andn|blsi|blsr)\w*\b/;
+  /\t(?:(?:vpbroadcast|vpmul|vpadd|vpxor|vperm|vgather|vfmadd|vfmsub)\w*|(?:shlx|shrx|sarx|bzhi|mulx|rorx|pdep|pext|andn|blsi|blsr)[lq]?)\b/;
 
 const DISPATCH_SYMBOL_RE =
   /(_avx|avx2|avx512|_bmi|_fma|ossl_|ChaCha20|sha1_|sha256_|sha512_|aesni_|aes_|poly1305|rsaz_|bn_|EVP_|ecp_|x25519|zstd|ZSTD|HUF_|FSE_|adler32|crc32|deflate|inflate|roaring|gdal|GDAL|CPL|GTiff|jpeg|png_|webp|lz4|xxh|simd|highway|hwy|snappy|brotli|libdeflate|proj|geos|sqlite3|aws_|s2n_|ng_|curl_|XML_)/i;
