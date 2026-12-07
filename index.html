@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>duckdb-v2-cpus — DuckDB v2.0.1 x86-64-v2 Extension Repository</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1080px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1b1f23; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f6f8fa; border-radius: 4px; }
+    code { padding: 0.15em 0.35em; font-size: 0.9em; }
+    pre { padding: 0.9rem 1rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.92rem; }
+    th, td { border-bottom: 1px solid #e1e4e8; padding: 0.5rem 0.6rem; text-align: left; }
+    th { background: #f6f8fa; }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    .meta { color: #57606a; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <h1>duckdb-v2-cpus</h1>
+  <p class="meta">
+    Signed DuckDB <code>v2.0.1</code> extensions for
+    <code>linux_amd64</code> compiled with
+    <code>DUCKDB_OPTIMIZATION_PROFILE=EXTENSION</code>
+    (<code>-march=x86-64-v2</code>, no AVX2 / FMA / BMI1 / BMI2).
+  </p>
+  <p><strong>Signing key fingerprint:</strong> <code>sha256:2e55fa9a2d93a9f99ee5ddcf6b8c422f25f0995d217c18303f6f78ab8f432fb3</code></p>
+
+  <h2>Install (host-resolved, works under default DuckDB settings)</h2>
+  <pre><code>CREATE EXTENSION REPOSITORY tbbuck.github.io;
+INSTALL inflector FROM tbbuck.github.io;
+LOAD inflector FROM tbbuck.github.io;</code></pre>
+
+  <h2>Install (explicit prefix alias)</h2>
+  <pre><code>SET allow_extension_repositories = 'allowed';
+CREATE EXTENSION REPOSITORY v2cpus WITH PREFIX 'https://tbbuck.github.io/duckdb-v2-cpus';
+INSTALL inflector FROM v2cpus;
+LOAD inflector FROM v2cpus;</code></pre>
+
+  <h2>Published extensions (19, 257.8 MB compressed)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Extension</th>
+        <th>Kind</th>
+        <th>Version</th>
+        <th>ABI</th>
+        <th class="num">Raw</th>
+        <th class="num">Gzip</th>
+        <th>Description</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>autocomplete</code></td>
+        <td>core-in-tree</td>
+        <td><code>v2.0.1</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">12.8 MB</td>
+        <td class="num">4.4 MB</td>
+        <td>SQL autocomplete helper functions (core in-tree)</td>
+      </tr>
+      <tr>
+        <td><code>core_functions</code></td>
+        <td>core-in-tree</td>
+        <td><code>v2.0.1</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">33.3 MB</td>
+        <td class="num">10.6 MB</td>
+        <td>DuckDB core scalar and aggregate functions (core in-tree)</td>
+      </tr>
+      <tr>
+        <td><code>icu</code></td>
+        <td>core-in-tree</td>
+        <td><code>v2.0.1</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">14.7 MB</td>
+        <td class="num">5.4 MB</td>
+        <td>Time zone and collation support via ICU (core in-tree)</td>
+      </tr>
+      <tr>
+        <td><code>json</code></td>
+        <td>core-in-tree</td>
+        <td><code>v2.0.1</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">43.7 MB</td>
+        <td class="num">15.5 MB</td>
+        <td>JSON parsing, extraction, and serialization (core in-tree)</td>
+      </tr>
+      <tr>
+        <td><code>parquet</code></td>
+        <td>core-in-tree</td>
+        <td><code>v2.0.1</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">26.7 MB</td>
+        <td class="num">9.3 MB</td>
+        <td>Apache Parquet reader and writer (core in-tree)</td>
+      </tr>
+      <tr>
+        <td><code>tpcds</code></td>
+        <td>core-in-tree</td>
+        <td><code>v2.0.1</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">24.7 MB</td>
+        <td class="num">8.4 MB</td>
+        <td>TPC-DS data generator and benchmark queries (core in-tree)</td>
+      </tr>
+      <tr>
+        <td><code>tpch</code></td>
+        <td>core-in-tree</td>
+        <td><code>v2.0.1</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">23.5 MB</td>
+        <td class="num">7.9 MB</td>
+        <td>TPC-H data generator and benchmark queries (core in-tree)</td>
+      </tr>
+      <tr>
+        <td><code>aws</code></td>
+        <td>core-out-of-tree</td>
+        <td><code>1b96925856</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">64.4 MB</td>
+        <td class="num">22.5 MB</td>
+        <td>AWS credential chain and S3 integration (core out-of-tree)</td>
+      </tr>
+      <tr>
+        <td><code>ducklake</code></td>
+        <td>core-out-of-tree</td>
+        <td><code>08089b16dc</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">46.9 MB</td>
+        <td class="num">16.6 MB</td>
+        <td>DuckLake lakehouse catalog format (core out-of-tree)</td>
+      </tr>
+      <tr>
+        <td><code>encodings</code></td>
+        <td>core-out-of-tree</td>
+        <td><code>2d1447a890</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">274.2 MB</td>
+        <td class="num">45.1 MB</td>
+        <td>Character encoding conversions (core out-of-tree)</td>
+      </tr>
+      <tr>
+        <td><code>excel</code></td>
+        <td>core-out-of-tree</td>
+        <td><code>81bb84b115</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">12.1 MB</td>
+        <td class="num">4.2 MB</td>
+        <td>Excel (.xlsx) reader and writer (core out-of-tree)</td>
+      </tr>
+      <tr>
+        <td><code>fts</code></td>
+        <td>core-out-of-tree</td>
+        <td><code>623ee80e0b</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">12.8 MB</td>
+        <td class="num">4.3 MB</td>
+        <td>Full-text search indexing and querying (core out-of-tree)</td>
+      </tr>
+      <tr>
+        <td><code>httpfs</code></td>
+        <td>core-out-of-tree</td>
+        <td><code>f71cfdb4bf</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">23.5 MB</td>
+        <td class="num">8.5 MB</td>
+        <td>HTTP(S) and S3 remote filesystem (core out-of-tree)</td>
+      </tr>
+      <tr>
+        <td><code>inet</code></td>
+        <td>core-out-of-tree</td>
+        <td><code>fe7f60bb60</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">11.2 MB</td>
+        <td class="num">3.9 MB</td>
+        <td>IPv4/IPv6 INET address data type and functions (core out-of-tree)</td>
+      </tr>
+      <tr>
+        <td><code>quack</code></td>
+        <td>core-out-of-tree</td>
+        <td><code>3bc63c01f8</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">51.3 MB</td>
+        <td class="num">18.2 MB</td>
+        <td>DuckDB Quack remote query server/client extension (core out-of-tree)</td>
+      </tr>
+      <tr>
+        <td><code>spatial</code></td>
+        <td>core-out-of-tree</td>
+        <td><code>37bff11aea</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">95.1 MB</td>
+        <td class="num">34.8 MB</td>
+        <td>Geospatial types, ST_* functions, and GDAL/PROJ/GEOS drivers (core out-of-tree)</td>
+      </tr>
+      <tr>
+        <td><code>sqlite_scanner</code></td>
+        <td>core-out-of-tree</td>
+        <td><code>ce0987fda4</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">45.5 MB</td>
+        <td class="num">16.3 MB</td>
+        <td>SQLite database attachment and scanner (core out-of-tree)</td>
+      </tr>
+      <tr>
+        <td><code>stats_duck</code></td>
+        <td>external</td>
+        <td><code>v0.9.0</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">44.7 MB</td>
+        <td class="num">15.8 MB</td>
+        <td>Statistical tests, regression models, distributions, and SAS/SPSS/Stata reader (KoliStat/the-stats-duck)</td>
+      </tr>
+      <tr>
+        <td><code>inflector</code></td>
+        <td>external</td>
+        <td><code>de7ff2c630</code></td>
+        <td><code>CPP</code></td>
+        <td class="num">19.4 MB</td>
+        <td class="num">6.1 MB</td>
+        <td>String case conversion, pluralization, and column/struct name inflection (query-farm/inflector)</td>
+      </tr>
+    </tbody>
+  </table>
+</body>
+</html>
