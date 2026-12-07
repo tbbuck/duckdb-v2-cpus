@@ -108,8 +108,8 @@
       "name": "quack",
       "kind": "core-out-of-tree",
       "vcpkg": true,
-      "description": "DuckDB sample/demo extension (core out-of-tree)",
-      "smokeSql": "SELECT quack('v2') = 'Quack v2 🐥';"
+      "description": "DuckDB Quack remote query server/client extension (core out-of-tree)",
+      "smokeSql": "SELECT count(*) > 0 FROM duckdb_functions() WHERE function_name = 'quack_uri_parser';"
     },
     {
       "name": "spatial",
