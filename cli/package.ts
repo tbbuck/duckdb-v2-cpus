@@ -31,6 +31,9 @@ import {
 
 const MAX_FILE_BYTES = 95 * 1024 * 1024;
 const MAX_SITE_BYTES = 900 * 1024 * 1024;
+const PAGES_REF = "refs/heads/gh-pages";
+const RETAINED_EXTENSIONS = ".retained-extensions";
+const KEY_METADATA = ".well-known/duckdb-extension-repo.json";
 
 interface PackagedItem {
   entry: ExtensionEntry;
@@ -246,6 +249,55 @@ function runGit(args: string[], cwd: string): string {
   return (res.stdout ?? "").trim();
 }
 
+// Keep explicitly retained releases whose artifacts are built outside this repository.
+function retainPublishedExtensions(stage: string, totalGzBytes: number) {
+  const result = { previous: "", count: 0, bytes: 0 };
+  if (!runGit(["ls-remote", "--refs", "origin", PAGES_REF], stage)) {
+    return result;
+  }
+
+  runGit(["config", "remote.origin.promisor", "true"], stage);
+  runGit(["config", "remote.origin.partialclonefilter", "blob:none"], stage);
+  runGit(["fetch", "--no-tags", "--depth=1", "--filter=blob:none", "origin", PAGES_REF], stage);
+  result.previous = runGit(["rev-parse", "FETCH_HEAD"], stage);
+  if (!runGit(["ls-tree", "--name-only", result.previous, "--", RETAINED_EXTENSIONS], stage)) {
+    return result;
+  }
+
+  const list = runGit(["show", `${result.previous}:${RETAINED_EXTENSIONS}`], stage);
+  const paths = [...new Set(list.split("\n").filter(Boolean))];
+  for (const path of paths) {
+    if (!/^[\w][\w.+-]*\/[\w-]+\/\w+\.duckdb_extension\.gz$/.test(path)) {
+      throw new Error(`Invalid path in ${RETAINED_EXTENSIONS}: ${path}`);
+    }
+  }
+  const retained = paths.filter((path) => !existsSync(join(stage, path)));
+  if (retained.length === 0) {
+    return result;
+  }
+
+  const publishedKeys = JSON.parse(runGit(["show", `${result.previous}:${KEY_METADATA}`], stage)).signature_keys;
+  const packagedKeys = JSON.parse(readFileSync(join(stage, KEY_METADATA), "utf8")).signature_keys;
+  if (publishedKeys.some((key: string) => !packagedKeys.includes(key))) {
+    throw new Error("Re-sign the retained extensions before changing repository signing keys");
+  }
+
+  runGit(["restore", `--source=${result.previous}`, "--worktree", "--", ...retained], stage);
+  for (const path of retained) {
+    const bytes = statSync(join(stage, path)).size;
+    if (bytes > MAX_FILE_BYTES) {
+      throw new Error(`${path} exceeds the GitHub file size limit`);
+    }
+    result.bytes += bytes;
+  }
+  if (totalGzBytes + result.bytes > MAX_SITE_BYTES) {
+    throw new Error("Published site exceeds the GitHub Pages size limit with retained extensions");
+  }
+  writeFileSync(join(stage, RETAINED_EXTENSIONS), `${retained.join("\n")}\n`);
+  result.count = retained.length;
+  return result;
+}
+
 export function publishSite(
   manifest: Manifest,
   opts: { dryRun?: boolean; keyPath?: string } = {},
@@ -267,26 +319,30 @@ export function publishSite(
   try {
     cpSync(outDir, stage, { recursive: true });
     runGit(["init", "-b", "gh-pages"], stage);
+    runGit(["remote", "add", "origin", remoteUrl], stage);
     runGit(["config", "http.postBuffer", "524288000"], stage);
+    const retained = retainPublishedExtensions(stage, totalGzBytes);
+    const publishedCount = count + retained.count;
+    const publishedBytes = totalGzBytes + retained.bytes;
     runGit(["add", "-A"], stage);
     runGit(
       [
         "commit",
         "-m",
-        `Publish DuckDB ${manifest.duckdbVersion} ${manifest.platform} (${count} extensions)`,
+        `Publish DuckDB ${manifest.duckdbVersion} ${manifest.platform} (${publishedCount} extensions)`,
       ],
       stage,
     );
     console.log(`\nPushing gh-pages to ${remoteUrl} ...`);
     const pushRes = spawnSync(
       "git",
-      ["push", "--force", remoteUrl, "HEAD:refs/heads/gh-pages"],
+      ["push", `--force-with-lease=${PAGES_REF}:${retained.previous}`, "origin", `HEAD:${PAGES_REF}`],
       { cwd: stage, stdio: "inherit" },
     );
     if (pushRes.status !== 0) {
       throw new Error(`git push gh-pages failed with code ${pushRes.status}`);
     }
-    console.log(`\nPublished gh-pages (${count} extensions, ${fmtMB(totalGzBytes)}).`);
+    console.log(`\nPublished gh-pages (${publishedCount} extensions, ${fmtMB(publishedBytes)}).`);
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }
